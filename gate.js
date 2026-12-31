@@ -133,9 +133,13 @@
    home();btn.removeEventListener('pointerenter',dodge);
    initializePaputok();ready=true;
  }
+ const dateLabel=document.querySelector('#local-date')||document.querySelector('footer').lastChild;
+ const dateFormat=new Intl.DateTimeFormat('en-US',{month:'short',day:'numeric',year:'numeric',timeZone:'Asia/Manila'});
  function tick(){
    const now=Date.now();
    clock.textContent=format.format(now);
+   const date=dateFormat.format(now);
+   if(dateLabel.textContent!==date)dateLabel.textContent=date;
    if(now>=midnight)unlock()
  }
  tick();setInterval(tick,250);
