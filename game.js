@@ -335,12 +335,12 @@ function start(){
   beat(0)
 }
 $('#start').onclick=start;
-const actions=[()=>launch(),()=>fountain(rand(.42,.58)*W),belt,lantaka,horn,start];
-let cooldown=[0,0,0,0,0,0];
+const actions=[()=>launch(),()=>fountain(rand(.42,.58)*W),belt,lantaka,horn];
+let cooldown=actions.map(()=>0);
 function trigger(i){
   if(mode!=='play'||time<cooldown[i])return;
   if(i===3||i===4)msg.textContent='';
-  cooldown[i]=time+[.12,.7,1,.52,.33,.5][i];actions[i]();
+  cooldown[i]=time+[.12,.7,1,.52,.33][i];actions[i]();
   rack[i].classList.add('active');setTimeout(()=>rack[i].classList.remove('active'),225)
 }
 rack.forEach((button,i)=>{button.onclick=()=>trigger(i);button.title=button.textContent+' ('+(i+1)+')'});
@@ -364,7 +364,7 @@ addEventListener('keydown',e=>{
   if(e.key==='m')toggleSound();
   if(e.key==='f')fullscreen(true);
   if(e.key==='5')holding=true;
-  if(/^[1-6]$/.test(e.key))trigger(+e.key-1);
+  if(/^[1-5]$/.test(e.key))trigger(+e.key-1);
   if(e.code==='Space'&&e.target===document.body){e.preventDefault();mode==='intro'?start():trigger(0)}
 });
 const settings=$('#settings'),repeat=$('#repeat'),levels=[...$('#levels').children];
