@@ -368,7 +368,8 @@ addEventListener('keydown',e=>{
   if(e.code==='Space'&&e.target===document.body){e.preventDefault();mode==='intro'?start():trigger(0)}
 });
 const settings=$('#settings'),repeat=$('#repeat'),levels=[...$('#levels').children];
-const intervals=[[4,9,11,12,12],[1.6,5,6,6,6],[.45,2.4,2.7,2.8,2.8]];
+const intervals=[[4,9,11,12,12],[1.6,5,6,6,6],[.45,2.4,2.7,2.8,2.8],Array(5).fill(.001)];
+let preferredProp=3;
 let level=-1;
 const nextEffect=[0,0,0,0,0];
 const choices=rack.slice(0,5).map((b,i)=>{
@@ -388,7 +389,7 @@ function setMenu(open){
   $('#notice').hidden=mode==='play'||level>=0
 }
 function selectLevel(n){
-  level=n;nextEffect.fill(0);
+  level=n;nextEffect.fill(0);preferredProp=3;
   levels.forEach((b,i)=>b.setAttribute('aria-pressed',String(n===i)));
   $('#stop').hidden=n<0;
   repeat.textContent=n<0?'∞ Continuous':'∞ '+levels[n].textContent;
@@ -402,11 +403,16 @@ document.addEventListener('pointerdown',e=>{if(!e.target.closest('#auto'))setMen
 document.addEventListener('keydown',e=>{if(e.key==='Escape')setMenu(false)});
 function runContinuous(){
   if(mode!=='play'||level<0)return;
-  for(let i=0;i<5;i++){
+  const first=level===3?preferredProp:3;
+  for(const i of [0,1,2,first,7-first]){
     if(!choices[i].checked||time<nextEffect[i]||time<cooldown[i])continue;
     // The two first-person props share the same foreground. Alternate them.
     if(i>=3&&(holding||prop&&time-prop.born<prop.down))continue;
-    trigger(i);nextEffect[i]=time+intervals[level][i]
+    trigger(i);
+    if(i>=3)preferredProp=7-i;
+    // Ultra waits 1 ms after recovery, then fires on the next rendered frame.
+    const ready=level===3?Math.max(cooldown[i],i>=3&&prop?prop.born+prop.down:0):time;
+    nextEffect[i]=ready+intervals[level][i]
   }
 }
 let last=performance.now();requestAnimationFrame(frame);
